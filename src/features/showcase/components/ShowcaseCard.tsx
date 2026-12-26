@@ -57,13 +57,24 @@ export default function ShowcaseCard({
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3">
-          <Link
-            to={`/showcase/${project.slug}`}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-accent hover:underline underline-offset-4"
-          >
-            {hasDemo ? S.launchDemo[locale] : S.openDetail[locale]}
-            <ArrowUpRight size={14} className="shrink-0" aria-hidden="true" />
-          </Link>
+          {project.externalReportUrl ? (
+            <a
+              href={project.externalReportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center font-mono text-xs text-accent hover:underline focus-visible:underline underline-offset-4"
+            >
+              {S.openExternalReport[locale]}
+            </a>
+          ) : (
+            <Link
+              to={`/showcase/${project.slug}`}
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-accent hover:underline underline-offset-4"
+            >
+              {hasDemo ? S.launchDemo[locale] : S.openDetail[locale]}
+              <ArrowUpRight size={14} className="shrink-0" aria-hidden="true" />
+            </Link>
+          )}
           <span className="font-mono text-[11px] text-muted">
             {S.updatedOn[locale]} {project.updated}
           </span>

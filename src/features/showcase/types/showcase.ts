@@ -47,5 +47,6 @@ export type ShowcaseProject = {
   updated: string;
   preview?: { src: string; alt: L };
   repo?: string;
+  externalReportUrl?: string;
   modules: DetailModule[];
 };
