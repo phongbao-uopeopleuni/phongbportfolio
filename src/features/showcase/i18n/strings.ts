@@ -29,6 +29,10 @@ export const S = {
   },
   openDetail: {vi: 'Xem chi tiết', en: 'View details'},
   launchDemo: {vi: 'Chạy thử', en: 'Launch demo'},
+  openExternalReport: {
+    vi: 'Mở báo cáo (tab mới)',
+    en: 'Open report (new tab)',
+  },
   updatedOn: {vi: 'Cập nhật', en: 'Updated'},
   notFoundTitle: {vi: 'Không tìm thấy dự án', en: 'Project not found'},
   notFoundBody: {

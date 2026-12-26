@@ -50,6 +50,17 @@ export default function ShowcaseDetail() {
             {project.summary[locale]}
           </p>
 
+          {project.externalReportUrl && (
+            <a
+              href={project.externalReportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex min-h-11 items-center rounded-lg border border-line bg-panel px-4 font-mono text-sm text-accent hover:border-accent focus-visible:border-accent"
+            >
+              {S.openExternalReport[locale]}
+            </a>
+          )}
+
           {visibleModules.map((mod, i) => (
             <DetailModule key={`${mod.kind}-${i}`} mod={mod} locale={locale} />
           ))}

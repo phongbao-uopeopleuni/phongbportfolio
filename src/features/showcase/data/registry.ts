@@ -7,6 +7,23 @@ export {SHOWCASE_ENABLED} from '../enabled';
 /** Chi liet ke du an CO THAT va chay duoc. Khong dua du an du dinh vao day. */
 export const PROJECTS: ShowcaseProject[] = [
   {
+    slug: 'assessment-score-distribution',
+    category: 'educational-assessment',
+    status: 'completed',
+    updated: '2026-12-26',
+    title: {
+      vi: 'Phân tích phổ điểm Khảo thí',
+      en: 'Assessment Score Distribution Analysis',
+    },
+    summary: {
+      vi: 'Báo cáo tương tác về phổ điểm và kết quả học tập của các khóa K17–K20, giúp theo dõi chỉ tiêu khảo thí và xác định các nhóm kết quả cần xem kỹ hơn.',
+      en: 'An interactive report on score distributions and academic outcomes for cohorts K17–K20, with assessment indicators to help identify results that warrant closer review.',
+    },
+    tech: ['Claude Artifact'],
+    externalReportUrl: 'https://claude.ai/artifact/DBLTMJRCUSKCsLsikw8CRH#tongquan',
+    modules: [],
+  },
+  {
     slug: 'assessment-data-integrity-lab',
     category: 'educational-assessment',
     status: 'completed',
