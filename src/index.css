@@ -27,7 +27,8 @@
   /* Hoa van nen. Chi ve tren nen trang, khong bao gio nam sau chu:
      moi the deu duc mau --color-panel nen do tuong phan khong doi. */
   --pattern-dot: rgb(17 19 23 / 0.07);
-  --pattern-line: rgb(17 19 23 / 0.04);
+  --pattern-trace: rgb(17 19 23 / 0.17);
+  --pattern-code: rgb(17 19 23 / 0.42);
   --pattern-glow: rgb(194 65 12 / 0.07);
 }
 
@@ -48,7 +49,8 @@
   color-scheme: dark;
 
   --pattern-dot: rgb(241 243 245 / 0.07);
-  --pattern-line: rgb(241 243 245 / 0.035);
+  --pattern-trace: rgb(241 243 245 / 0.17);
+  --pattern-code: rgb(241 243 245 / 0.40);
   --pattern-glow: rgb(251 146 60 / 0.10);
 }
 
@@ -129,16 +131,212 @@
   backdrop-filter: blur(12px);
 }
 
-/* The co diem den: nhac len 2px khi tro chuot. */
-.lift {
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
+/* ------------------------------------------------------------------ */
+/* The co mau                                                           */
+/*                                                                      */
+/* --tone       mau chu nhan (nhan, so lieu); da do >= 4.5:1 tren       */
+/*              --color-raised o ca hai theme, do lai neu doi.          */
+/* --tone-solid mau khung sau anh, dung chung hai theme, khong nam      */
+/*              sau chu.                                                */
+/* ------------------------------------------------------------------ */
+
+.tone-orange { --tone: #c2410c; --tone-solid: #ea580c; }
+.tone-blue   { --tone: #1d4ed8; --tone-solid: #2563eb; }
+.tone-teal   { --tone: #0f766e; --tone-solid: #0d9488; }
+.tone-red    { --tone: #b91c1c; --tone-solid: #b91c1c; }
+.tone-green  { --tone: #3f6f1f; --tone-solid: #5a8f3c; }
+.tone-amber  { --tone: #8a5a00; --tone-solid: #c98a1b; }
+.tone-violet { --tone: #6d28d9; --tone-solid: #7c3aed; }
+.tone-rose   { --tone: #be185d; --tone-solid: #db2777; }
+
+[data-theme='dark'] .tone-orange { --tone: #fb923c; }
+[data-theme='dark'] .tone-blue   { --tone: #8ab4ff; }
+[data-theme='dark'] .tone-teal   { --tone: #5cd6c8; }
+[data-theme='dark'] .tone-red    { --tone: #ff9b93; }
+[data-theme='dark'] .tone-green  { --tone: #a3d977; }
+[data-theme='dark'] .tone-amber  { --tone: #f2c14e; }
+[data-theme='dark'] .tone-violet { --tone: #c4a9ff; }
+[data-theme='dark'] .tone-rose   { --tone: #ff9ac4; }
+
+.tone-text {
+  color: var(--tone);
 }
 
-.lift:hover {
+/* Khung mau: anh lui vao goc duoi phai, mau lo ra o canh tren va trai. */
+.stage {
+  overflow: hidden;
+  align-self: start;
+  width: 100%;
+  padding: 20px 0 0 20px;
+  border-radius: var(--radius-media);
+  background: linear-gradient(
+    135deg,
+    var(--tone-solid),
+    color-mix(in oklab, var(--tone-solid) 55%, #0e1013)
+  );
+}
+
+.stage-media {
+  border-radius: 10px 0 0 0;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  transform-origin: bottom right;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Anh bia tu ve da co nen rieng: tran kin khung, khong can vien mau. */
+.stage-full {
+  padding: 0;
+}
+
+.stage-full .stage-media {
+  border-radius: 0;
+  box-shadow: none;
+  transform-origin: center;
+}
+
+/* Ket qua do duoc: vach mau ben trai de mat bat duoc truoc phan the. */
+.result {
+  padding-left: 12px;
+  border-left: 3px solid var(--tone);
+  font-size: 15px;
+}
+
+/* The nen am mau nhe (muc Lien he). */
+.tint {
+  background: color-mix(in srgb, var(--tone) 8%, var(--color-raised));
+  border-color: color-mix(in srgb, var(--tone) 32%, var(--color-line));
+}
+
+/* Vien sang chay theo con tro. Chi ve tren vien, khong phu len chu. */
+.fx {
+  position: relative;
+}
+
+.fx::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 0%),
+    var(--tone),
+    transparent 75%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: opacity 0.25s ease;
+}
+
+.fx:hover::after,
+.fx:focus-visible::after {
+  opacity: 1;
+}
+
+/* The bam duoc: nhac len, toa bong mau, anh phong nhe, mui ten truot. */
+.lift {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.25s ease;
+}
+
+.lift:hover,
+.lift:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -20px color-mix(in srgb, var(--tone-solid) 65%, transparent);
+}
+
+.lift:hover .stage-media,
+.lift:focus-visible .stage-media {
+  transform: scale(1.04);
+}
+
+.go {
+  display: inline-block;
+  color: var(--tone);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.lift:hover .go {
+  transform: translateX(4px);
+}
+
+.lift:hover .go-out {
+  transform: translate(3px, -3px);
+}
+
+/* Nut chinh */
+.cta {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cta:hover {
   transform: translateY(-2px);
-  border-color: var(--color-muted);
+  box-shadow: 0 12px 28px -10px var(--color-accent);
+}
+
+/* Chan dung: quang mau nhoe phia sau anh, mep anh co vien sang mong. */
+.portrait {
+  position: relative;
+  isolation: isolate;
+}
+
+.portrait::before {
+  content: '';
+  position: absolute;
+  inset: 8% -5% -5% 3%;
+  z-index: -1;
+  border-radius: 40px;
+  background: linear-gradient(120deg, #7c3aed, #db2777 45%, #fb923c);
+  filter: blur(26px);
+  opacity: 0.55;
+}
+
+.portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .stage:not(.stage-full) {
+    padding: 14px 0 0 14px;
+  }
+
+  .portrait::before {
+    filter: blur(16px);
+  }
+}
+
+/* Hien dan khi cuon toi. Thuan CSS: trinh duyet chua ho tro thi the hien
+   san nhu thuong. Dung `translate` de khong tranh `transform` cua .lift. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -154,7 +352,12 @@
     transition-duration: 0.01ms !important;
   }
 
-  .lift:hover {
+  .lift:hover,
+  .lift:focus-visible,
+  .lift:hover .stage-media,
+  .lift:focus-visible .stage-media,
+  .lift:hover .go,
+  .cta:hover {
     transform: none;
   }
 }
@@ -167,21 +370,15 @@
 /* do tuong phan cua bat ky doan van nao.                               */
 /* ------------------------------------------------------------------ */
 
-/* Lop 1: luoi cham + luoi ke mo, kieu giay ke ky thuat. */
+/* Lop 1: luoi cham mo. Duong mach va ma lenh o components/Backdrop.tsx. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--pattern-dot) 1px, transparent 0),
-    linear-gradient(to right, var(--pattern-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--pattern-line) 1px, transparent 1px);
-  background-size:
-    28px 28px,
-    112px 112px,
-    112px 112px;
+  background-image: radial-gradient(circle at 1px 1px, var(--pattern-dot) 1px, transparent 0);
+  background-size: 28px 28px;
   /* Nhat dan xuong duoi de phan cuoi trang khong bi roi mat. */
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 78%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 78%);
@@ -202,10 +399,144 @@ body::after {
 /* Man hinh hep: thua lưới cho do roi mat. */
 @media (max-width: 767px) {
   body::before {
-    background-size:
-      22px 22px,
-      88px 88px,
-      88px 88px;
+    background-size: 22px 22px;
+  }
+}
+
+/* Bang mach hai le (components/Backdrop.tsx). Neo vao mep khoi noi dung
+   rong 1120px, nen phan sat noi dung luon hien du man hinh rong hay hep. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop svg {
+  position: absolute;
+  top: 0;
+}
+
+.backdrop-left {
+  right: calc(50% + 560px);
+}
+
+.backdrop-right {
+  left: calc(50% + 560px);
+}
+
+.trace {
+  fill: none;
+  stroke: var(--pattern-trace);
+  stroke-width: 1.5;
+}
+
+.trace-pad {
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+
+.trace-code,
+.trace-binary {
+  fill: var(--pattern-code);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-ligatures: none;
+}
+
+.trace-binary {
+  fill: var(--color-accent);
+  opacity: 0.8;
+}
+
+/* Le hep hon 200px thi khong du cho cho mot dong ma. */
+@media (max-width: 1535px) {
+  .trace-code {
+    display: none;
+  }
+}
+
+/* Khong con le ben ngoai noi dung. */
+@media (max-width: 1199px) {
+  .backdrop {
+    display: none;
+  }
+}
+
+.trace-pulse {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 96;
+  animation: trace-run 11s linear infinite;
+}
+
+@keyframes trace-run {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.portrait-circuit,
+.portrait-circuit-sm {
+  position: absolute;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.portrait-circuit {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait-circuit-sm {
+  top: 0;
+  left: 100%;
+}
+
+.portrait-circuit .trace-pad,
+.portrait-circuit-sm .trace-pad {
+  fill: var(--color-panel);
+}
+
+/* Chan cam noi hai section lien nhau, nam trong khoang trong giua chung. */
+.bus {
+  position: relative;
+}
+
+.bus::before {
+  content: '';
+  position: absolute;
+  left: 48px;
+  top: -33px;
+  width: 74px;
+  height: 32px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 5px 50%, var(--color-accent) 2.5px, transparent 3.5px) 0 0 / 32px 100% repeat-x,
+    linear-gradient(to right, transparent 4px, var(--pattern-trace) 4px 6px, transparent 6px) 0 0 / 32px 100% repeat-x;
+}
+
+@media (max-width: 767px) {
+  .bus::before {
+    left: 24px;
+    top: -25px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-pulse {
+    display: none;
   }
 }
 
