@@ -474,7 +474,7 @@ const Hero = () => {
 
 const ProjectsSection = () => {
   const {t} = useI18n();
-  const cls = `grid grid-cols-[40%_1fr] gap-8 p-4 text-ink no-underline max-md:grid-cols-1 max-md:gap-4 max-md:p-3 ${ITEM}`;
+  const cls = `p-4 text-ink no-underline max-md:p-3 ${ITEM}`;
 
   return (
     <Section
@@ -487,18 +487,26 @@ const ProjectsSection = () => {
     >
       <div className="grid gap-4">
         {t.projects.cards.map((card) => {
+          const cardClass = card.image
+            ? `${cls} grid grid-cols-[40%_1fr] gap-8 max-md:grid-cols-1 max-md:gap-4`
+            : cls;
+          const contentPadding = card.image
+            ? 'pr-4 max-md:px-2 max-md:pb-2 max-md:pt-0'
+            : 'px-2';
           const body = (
             <>
-              <div className="overflow-hidden rounded-media bg-surface">
-                <img
-                  src={publicUrl(card.image)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[16/10] h-full w-full object-cover object-left-top"
-                />
-              </div>
-              <div className="flex flex-col gap-2.5 py-3 pl-0 pr-4 max-md:px-2 max-md:pb-2 max-md:pt-0">
+              {card.image && (
+                <div className="overflow-hidden rounded-media bg-surface">
+                  <img
+                    src={publicUrl(card.image)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[16/10] h-full w-full object-cover object-left-top"
+                  />
+                </div>
+              )}
+              <div className={`flex flex-col gap-2.5 py-3 ${contentPadding}`}>
                 <MonoLabel>{card.category}</MonoLabel>
                 <h3 className="text-xl font-semibold leading-[1.3] tracking-[-0.01em]">
                   {card.title}
@@ -524,7 +532,7 @@ const ProjectsSection = () => {
 
           if ('to' in card && card.to) {
             return (
-              <Link key={card.title} to={card.to} className={`${cls} lift`}>
+              <Link key={card.title} to={card.to} className={`${cardClass} lift`}>
                 {body}
               </Link>
             );
@@ -536,14 +544,14 @@ const ProjectsSection = () => {
                 href={card.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${cls} lift`}
+                className={`${cardClass} lift`}
               >
                 {body}
               </a>
             );
           }
           return (
-            <article key={card.title} className={cls}>
+            <article key={card.title} className={cardClass}>
               {body}
             </article>
           );
