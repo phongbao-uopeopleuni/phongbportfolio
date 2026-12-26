@@ -18,8 +18,7 @@ export type Locale = 'vi' | 'en';
 export const defaultLocale: Locale = 'vi';
 
 /**
- * Dự án web ở tầng 2 của mục "Dự án": chỉ text + link, không cần ảnh,
- * nên thêm một dự án mới chỉ tốn thêm một object.
+ * Dự án ở mục 02: mỗi dự án là một object gồm chữ, link và một ảnh 16:10.
  */
 export type ProjectWork = {
   name: string;
@@ -27,9 +26,14 @@ export type ProjectWork = {
   type: string;
   role: string;
   stack: string[];
-  url: string;
-  /** Cho card chiếm 2 cột — dành cho dự án đáng chú ý nhất. */
-  highlight?: boolean;
+  /** Link ngoài, mở tab mới. Bỏ trống khi dùng `to`. */
+  url?: string;
+  /** Route nội bộ, dùng cho lab trong /showcase. */
+  to?: string;
+  /** Ảnh chụp màn hình 16:10, đường dẫn trong public/. */
+  image?: string;
+  /** Tông màu của thẻ, khớp class `tone-*` trong index.css. */
+  tone?: string;
   /** Đang xây dựng: đổi nhãn link và thêm badge. */
   wip?: boolean;
 };
@@ -69,11 +73,21 @@ const en = {
     index: '01',
     label: '// Projects',
     title: 'Practical solutions from real education operations',
-    desc: 'Tools, interactive labs and reports for training and assessment workflows.',
+    desc: 'Tools and reports for training and assessment workflows.',
     pill: 'GitHub repositories ↗',
     githubUrl: 'https://github.com/phongbao-uopeopleuni',
     resultLabel: 'Result',
     cards: [
+      {
+        category: 'Interactive report · Assessment',
+        title: 'Assessment Score Distribution Analysis',
+        desc: 'Compare score distributions and academic outcomes across cohorts K17–K20, and identify results that warrant closer review.',
+        tags: ['Claude Artifact'],
+        image: '/images/projects/labs/assessment-score-distribution.webp',
+        tone: 'orange',
+        link: 'View the report ↗',
+        href: 'https://claude.ai/artifact/DBLTMJRCUSKCsLsikw8CRH#tongquan',
+      },
       {
         category: 'Efficiency tool',
         title: 'CMS progress monitoring',
@@ -81,6 +95,7 @@ const en = {
         result: 'Cut manual reporting time by about 70%.',
         tags: ['Python', 'CMS API', 'Learning data'],
         image: '/images/projects/cms/z7694280097276_ba533de986669a9779589c89bc17a528.jpg',
+        tone: 'blue',
       },
       {
         category: 'Academic planning',
@@ -89,35 +104,9 @@ const en = {
         result: 'Catches schedule clashes before release and removes repeated manual checks.',
         tags: ['Excel', 'Conflict checks'],
         image: '/images/projects/tkb/z7810881838440_d98bbeac46cafd98bc5709fbba40760d.jpg',
+        tone: 'teal',
         link: 'Watch demo video ↗',
         href: 'https://youtu.be/zRkD5tdxXh4',
-      },
-      {
-        category: 'Interactive lab · Assessment',
-        title: 'Assessment score operations',
-        desc: 'Process a 2,000-learner score batch: receive, normalize, validate, resolve exceptions, reconcile, lock and issue with an audit trail.',
-        tags: ['React', 'TypeScript', 'Rule engine'],
-        image: '/images/projects/labs/assessment-data-integrity-lab.webp',
-        link: 'Try the lab →',
-        to: '/showcase/assessment-data-integrity-lab',
-      },
-      {
-        category: 'Interactive report · Assessment',
-        title: 'Assessment Score Distribution Analysis',
-        desc: 'Compare score distributions and academic outcomes across cohorts K17–K20, and identify results that warrant closer review.',
-        tags: ['Claude Artifact'],
-        image: null,
-        link: 'View the report',
-        to: '/showcase/assessment-score-distribution',
-      },
-      {
-        category: 'Interactive lab · Operating systems',
-        title: 'CPU scheduling visualizer',
-        desc: 'Enter a process table, pick FCFS, SJF, SRTF, Round Robin or Priority, and watch the CPU divide time tick by tick alongside the performance metrics.',
-        tags: ['React', 'TypeScript', 'SVG'],
-        image: '/images/projects/labs/cpu-scheduling-visualizer.webp',
-        link: 'Try the lab →',
-        to: '/showcase/cpu-scheduling-visualizer',
       },
     ],
     canvaCategory: 'Design · Canva',
@@ -130,33 +119,36 @@ const en = {
     worksNote:
       'Projects built outside of work — from a custom genealogy web app to local business websites in Vietnam and the United States.',
     worksLive: 'Visit site',
+    worksTry: 'Try the lab',
     worksWip: 'Preview build',
     worksWipBadge: 'In progress',
     works: [
       {
         name: 'Phòng Tuy Biên Quận Công online genealogy',
         type: 'Web app · Nguyễn Phước clan',
-        role:
-          'Designed and built the whole platform: an interactive family tree across 8 generations, member search, PDF export, statistics, gravesite lookup, member registration, and a clan news and album section. Ancestral anniversary dates are counted down from the lunar calendar, and the lookup flow is reworked for phone-first use.',
+        role: 'An interactive family tree across 8 generations with member search, PDF export, gravesite lookup and lunar-calendar anniversary countdowns.',
         stack: ['Web app', 'Interactive family tree', 'PDF export', 'Cloudflare'],
         url: 'https://www.phongtuybienquancong.info/',
-        highlight: true,
+        image: '/images/projects/works/genealogy.webp',
+        tone: 'red',
       },
       {
         name: 'EC Phở Vietnamese Noodle House',
         type: 'Restaurant · Greenville, NC',
-        role:
-          'Menu and storytelling site with Gallery, Blog, and Contact pages, plus schema.org Restaurant structured data for local search.',
+        role: 'Restaurant site with menu, gallery and blog, plus schema.org data for local search.',
         stack: ['React', 'Vite', 'Vercel', 'schema.org SEO'],
         url: 'https://www.ecphonoodlehousenc.com/home-page',
+        image: '/images/projects/works/ec-pho.webp',
+        tone: 'green',
       },
       {
         name: "Fairy's House Huế",
         type: 'Homestay · Huế, Vietnam',
-        role:
-          'Bilingual Vietnamese–English homestay site with a live Huế weather bar, a local travel guide section, and one-tap Zalo, hotline, and directions actions.',
+        role: 'Bilingual homestay site with a Huế weather bar, a local travel guide and one-tap Zalo, hotline and directions.',
         stack: ['React', 'Vite', 'VI–EN bilingual', 'Local SEO'],
         url: 'https://www.fairyshousehue.com/',
+        image: '/images/projects/works/fairys-house.webp',
+        tone: 'amber',
       },
       {
         name: 'Dr. Nguyen Dac Nguyen Clinic',
@@ -179,10 +171,20 @@ const en = {
       {
         name: 'EC Star Nails & Spa',
         type: 'Nail salon · Greenville & Washington, NC',
-        role:
-          'Redesigned and rebuilt a multi-page website for three salon locations in Greenville and Washington, North Carolina. Structured the Home, Services, Gallery, About, and Contact content, with click-to-call, directions, and Google review links for each location.',
+        role: 'Redesigned multi-page site for three salon locations, with click-to-call, directions and Google reviews for each one.',
         stack: ['Responsive web', 'Content & IA', 'Local SEO'],
         url: 'https://www.ecstarnailsandspagreenvillenc.com/',
+        image: '/images/projects/works/ec-star.webp',
+        tone: 'violet',
+      },
+      {
+        name: 'CPU scheduling visualizer',
+        type: 'Interactive lab · Operating systems',
+        role: 'Pick FCFS, SJF, SRTF, Round Robin or Priority and watch the CPU divide time tick by tick, with performance metrics alongside.',
+        stack: ['React', 'TypeScript', 'SVG'],
+        to: '/showcase/cpu-scheduling-visualizer',
+        image: '/images/projects/labs/cpu-scheduling-visualizer.webp',
+        tone: 'blue',
       },
     ] as ProjectWork[],
   },
@@ -331,7 +333,7 @@ const en = {
       {
         label: 'Project collaboration',
         title: 'Need a website or a small tool?',
-        text: 'I have built bilingual, locally searchable websites for restaurants, a homestay and a clinic in Vietnam and the United States.',
+        text: 'I have built bilingual, locally searchable websites for restaurants and a homestay in Vietnam and the United States.',
       },
     ],
     emailBtn: 'Send an email',
@@ -388,11 +390,21 @@ const vi: typeof en = {
     index: '01',
     label: '// Dự án',
     title: 'Giải pháp từ bài toán vận hành giáo dục',
-    desc: 'Công cụ, lab tương tác và báo cáo phục vụ công việc đào tạo – khảo thí.',
+    desc: 'Công cụ và báo cáo phục vụ công việc đào tạo – khảo thí.',
     pill: 'Kho mã GitHub ↗',
     githubUrl: 'https://github.com/phongbao-uopeopleuni',
     resultLabel: 'Kết quả',
     cards: [
+      {
+        category: 'Báo cáo tương tác · Khảo thí',
+        title: 'Phân tích phổ điểm Khảo thí',
+        desc: 'So sánh phổ điểm và kết quả học tập giữa các khóa K17–K20, theo dõi các chỉ tiêu khảo thí và xác định kết quả cần xem kỹ hơn.',
+        tags: ['Claude Artifact'],
+        image: '/images/projects/labs/assessment-score-distribution.webp',
+        tone: 'orange',
+        link: 'Xem báo cáo ↗',
+        href: 'https://claude.ai/artifact/DBLTMJRCUSKCsLsikw8CRH#tongquan',
+      },
       {
         category: 'Công cụ hiệu quả',
         title: 'Giám sát tiến độ CMS',
@@ -400,6 +412,7 @@ const vi: typeof en = {
         result: 'Giảm khoảng 70% thời gian báo cáo thủ công.',
         tags: ['Python', 'API CMS', 'Dữ liệu học tập'],
         image: '/images/projects/cms/z7694280097276_ba533de986669a9779589c89bc17a528.jpg',
+        tone: 'blue',
       },
       {
         category: 'Lập kế hoạch học vụ',
@@ -408,35 +421,9 @@ const vi: typeof en = {
         result: 'Bắt được trùng lịch trước khi ban hành, bớt vòng kiểm tra thủ công lặp lại.',
         tags: ['Excel', 'Kiểm tra xung đột'],
         image: '/images/projects/tkb/z7810881838440_d98bbeac46cafd98bc5709fbba40760d.jpg',
+        tone: 'teal',
         link: 'Xem video demo ↗',
         href: 'https://youtu.be/zRkD5tdxXh4',
-      },
-      {
-        category: 'Lab tương tác · Khảo thí',
-        title: 'Mô phỏng vận hành dữ liệu điểm',
-        desc: 'Xử lý lô điểm của 2.000 học sinh: tiếp nhận, chuẩn hóa, kiểm tra, xử lý ngoại lệ, đối soát, khóa và công bố có lưu vết.',
-        tags: ['React', 'TypeScript', 'Rule engine'],
-        image: '/images/projects/labs/assessment-data-integrity-lab.webp',
-        link: 'Thử lab →',
-        to: '/showcase/assessment-data-integrity-lab',
-      },
-      {
-        category: 'Báo cáo tương tác · Khảo thí',
-        title: 'Phân tích phổ điểm Khảo thí',
-        desc: 'So sánh phổ điểm và kết quả học tập giữa các khóa K17–K20, theo dõi các chỉ tiêu khảo thí và xác định kết quả cần xem kỹ hơn.',
-        tags: ['Claude Artifact'],
-        image: null,
-        link: 'Xem báo cáo',
-        to: '/showcase/assessment-score-distribution',
-      },
-      {
-        category: 'Lab tương tác · Hệ điều hành',
-        title: 'Trình mô phỏng lập lịch CPU',
-        desc: 'Nhập bảng tiến trình, chọn FCFS, SJF, SRTF, Round Robin hoặc Priority, rồi xem CPU chia thời gian theo từng nhịp cùng các chỉ số hiệu năng.',
-        tags: ['React', 'TypeScript', 'SVG'],
-        image: '/images/projects/labs/cpu-scheduling-visualizer.webp',
-        link: 'Thử lab →',
-        to: '/showcase/cpu-scheduling-visualizer',
       },
     ],
     canvaCategory: 'Thiết kế · Canva',
@@ -449,33 +436,36 @@ const vi: typeof en = {
     worksNote:
       'Các dự án làm ngoài công việc chính — từ web app gia phả tự phát triển đến website cho doanh nghiệp địa phương tại Việt Nam và Hoa Kỳ.',
     worksLive: 'Xem site',
+    worksTry: 'Thử lab',
     worksWip: 'Xem bản dựng',
     worksWipBadge: 'Đang xây dựng',
     works: [
       {
         name: 'Gia phả online Phòng Tuy Biên Quận Công',
         type: 'Web app · Nguyễn Phước Tộc',
-        role:
-          'Thiết kế và phát triển toàn bộ hệ thống: cây gia phả tương tác 8 đời, tìm kiếm thành viên, xuất PDF, thống kê, tra cứu mộ phần, đăng ký tài khoản và mục tin tức – album dòng họ. Ngày giỗ được đếm ngược theo lịch âm, luồng tra cứu tối ưu riêng cho điện thoại.',
+        role: 'Cây gia phả tương tác 8 đời, tìm kiếm thành viên, xuất PDF, tra cứu mộ phần và đếm ngược ngày giỗ theo lịch âm.',
         stack: ['Web app', 'Cây gia phả tương tác', 'Xuất PDF', 'Cloudflare'],
         url: 'https://www.phongtuybienquancong.info/',
-        highlight: true,
+        image: '/images/projects/works/genealogy.webp',
+        tone: 'red',
       },
       {
         name: 'EC Phở Vietnamese Noodle House',
         type: 'Nhà hàng · Greenville, NC',
-        role:
-          'Website giới thiệu và thực đơn với các trang Gallery, Blog, Contact; gắn dữ liệu có cấu trúc schema.org Restaurant phục vụ tìm kiếm địa phương.',
+        role: 'Website nhà hàng có thực đơn, thư viện ảnh, blog và dữ liệu schema.org cho tìm kiếm địa phương.',
         stack: ['React', 'Vite', 'Vercel', 'SEO schema.org'],
         url: 'https://www.ecphonoodlehousenc.com/home-page',
+        image: '/images/projects/works/ec-pho.webp',
+        tone: 'green',
       },
       {
         name: "Fairy's House Huế",
         type: 'Homestay · Huế',
-        role:
-          'Website homestay song ngữ Việt – Anh, có thanh thời tiết Huế cập nhật trực tiếp, chuyên mục cẩm nang du lịch và các nút liên hệ nhanh Zalo, hotline, chỉ đường.',
+        role: 'Website homestay song ngữ, có thời tiết Huế, cẩm nang du lịch và nút Zalo, hotline, chỉ đường.',
         stack: ['React', 'Vite', 'Song ngữ VI–EN', 'SEO local'],
         url: 'https://www.fairyshousehue.com/',
+        image: '/images/projects/works/fairys-house.webp',
+        tone: 'amber',
       },
       {
         name: 'Phòng khám TS.BS. Đắc Nguyên',
@@ -498,10 +488,20 @@ const vi: typeof en = {
       {
         name: 'EC Star Nails & Spa',
         type: 'Tiệm nail · Greenville & Washington, NC',
-        role:
-          'Thiết kế lại và xây dựng website đa trang cho ba cơ sở tại Greenville và Washington, North Carolina. Tổ chức nội dung Home, Services, Gallery, About, Contact; tích hợp gọi điện, chỉ đường và liên kết Google Reviews riêng cho từng cơ sở.',
+        role: 'Website đa trang cho ba cơ sở, có gọi điện, chỉ đường và Google Reviews riêng cho từng nơi.',
         stack: ['Web responsive', 'Nội dung & IA', 'SEO local'],
         url: 'https://www.ecstarnailsandspagreenvillenc.com/',
+        image: '/images/projects/works/ec-star.webp',
+        tone: 'violet',
+      },
+      {
+        name: 'Trình mô phỏng lập lịch CPU',
+        type: 'Lab tương tác · Hệ điều hành',
+        role: 'Chọn FCFS, SJF, SRTF, Round Robin hoặc Priority rồi xem CPU chia thời gian theo từng nhịp cùng các chỉ số hiệu năng.',
+        stack: ['React', 'TypeScript', 'SVG'],
+        to: '/showcase/cpu-scheduling-visualizer',
+        image: '/images/projects/labs/cpu-scheduling-visualizer.webp',
+        tone: 'blue',
       },
     ] as ProjectWork[],
   },
@@ -648,7 +648,7 @@ const vi: typeof en = {
       {
         label: 'Hợp tác dự án',
         title: 'Cần một website hay công cụ nhỏ?',
-        text: 'Tôi đã làm website song ngữ, tối ưu tìm kiếm địa phương cho nhà hàng, homestay và phòng khám tại Việt Nam và Hoa Kỳ.',
+        text: 'Tôi đã làm website song ngữ, tối ưu tìm kiếm địa phương cho nhà hàng và homestay tại Việt Nam và Hoa Kỳ.',
       },
     ],
     emailBtn: 'Gửi email',

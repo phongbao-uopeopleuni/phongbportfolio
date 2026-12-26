@@ -60,7 +60,7 @@ và 7.3:1; accent-ink/accent 5.2:1 và 8.2:1. **Đo lại nếu đổi bất k�
 
 ### 4. Hoa văn nền chỉ nằm trên nền trang, không bao giờ sau chữ
 
-`body::before` (lưới chấm + kẻ) và `body::after` (quầng màu nhấn) nằm ở
+`body::before` (lưới chấm), `components/Backdrop.tsx` (bảng mạch ở hai lề) và `body::after` (quầng màu nhấn) nằm ở
 `z-index: -1`. Mọi thẻ đều đục màu `--color-panel`, nhờ đó các số đo tương phản
 ở trên không bị ảnh hưởng. Đặt hoa văn sau chữ thì phải đo lại toàn bộ.
 
@@ -113,6 +113,7 @@ src/
   index.css             token, theme, hoa văn nền, marquee, skip-link
   fonts.css             @font-face tự host (sinh tự động)
   components/Lightbox.tsx   <dialog> dùng chung cho album và Canva
+  components/Backdrop.tsx   hoa văn bảng mạch ở lề và quanh ảnh chân dung
   pages/AlbumPage.tsx   route /album, nạp lazy
   features/showcase/    khu vực lab, tách chunk riêng
 scripts/                fetch-fonts, make-og-image, optimize-album, optimize-canva

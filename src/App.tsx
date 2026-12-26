@@ -10,12 +10,14 @@ import {
   useEffect,
   useRef,
   useState,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 import {Menu, Moon, Sun, X} from 'lucide-react';
 import {Link, Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import {I18nProvider, useI18n} from './i18n';
 import {SHOWCASE_ENABLED} from './features/showcase/enabled';
+import {Backdrop, PortraitCircuit} from './components/Backdrop';
 import Lightbox from './components/Lightbox';
 import heroProfileBundled from './assets/hero/profile.webp?url';
 
@@ -303,6 +305,45 @@ const CARD =
   'rounded-section border border-line bg-panel p-12 max-lg:p-10 max-md:rounded-card max-md:p-5';
 const ITEM = 'rounded-card border border-line bg-raised shadow-card';
 
+/** Khung mau quanh anh cua the. Mau lay tu class tone-* cua the cha. */
+const Stage = ({src, full = false}: {src: string; full?: boolean}) => (
+  <div className={`stage ${full ? 'stage-full' : ''}`}>
+    <img
+      src={publicUrl(src)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className="stage-media aspect-[16/10] w-full object-cover object-left-top"
+    />
+  </div>
+);
+
+/** Dong hanh dong cuoi the. Mui ten cuoi chuoi tach rieng de truot khi tro chuot. */
+const GoLine = ({text}: {text: string}) => {
+  const [, label, arrow] = /^(.*?)\s*([→↗]?)$/.exec(text) ?? ['', text, ''];
+  return (
+    <p className="mt-auto pt-1 text-[15px] font-semibold">
+      {label}
+      {arrow ? (
+        <>
+          {' '}
+          <span className={`go ${arrow === '↗' ? 'go-out' : ''}`}>{arrow}</span>
+        </>
+      ) : null}
+    </p>
+  );
+};
+
+/** Ghi vi tri con tro vao the dang tro de vien sang chay theo (xem .fx::after). */
+const trackGlow = (e: PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== 'mouse') return;
+  const card = (e.target as Element).closest<HTMLElement>('.fx');
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${e.clientX - box.left}px`);
+  card.style.setProperty('--my', `${e.clientY - box.top}px`);
+};
+
 const PillLink = ({
   children,
   href,
@@ -345,11 +386,11 @@ const Section = ({
   <section
     id={id}
     aria-labelledby={`h-${id}`}
-    className={`${CARD} mt-8 max-md:mt-6`}
+    className={`${CARD} bus mt-8 max-md:mt-6`}
   >
     <div className="mb-8 flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
       <div className="min-w-0">
-        <p className="font-mono text-sm text-muted">{index}</p>
+        <p className="font-mono text-sm font-medium text-accent">{index}</p>
         <MonoLabel className="mt-2">{label}</MonoLabel>
         <h2
           id={`h-${id}`}
@@ -377,16 +418,16 @@ const Hero = () => {
   const [src, setSrc] = useState(heroProfileBundled);
 
   const stats = [
-    {value: t.hero.statStudents, label: t.metrics.students},
-    {value: t.hero.statData, label: t.metrics.dataPoints},
-    {value: t.hero.statTime, label: t.metrics.timeOpt},
+    {value: t.hero.statStudents, label: t.metrics.students, tone: 'tone-orange'},
+    {value: t.hero.statData, label: t.metrics.dataPoints, tone: 'tone-blue'},
+    {value: t.hero.statTime, label: t.metrics.timeOpt, tone: 'tone-teal'},
   ];
 
   return (
     <section
       id="home"
       aria-labelledby="hero-title"
-      className="mt-8 grid grid-cols-[7fr_5fr] items-center gap-12 rounded-section border border-line bg-panel p-16 max-lg:gap-8 max-lg:p-10 max-md:grid-cols-1 max-md:rounded-card max-md:px-5 max-md:py-6"
+      className="mt-8 grid grid-cols-[7fr_5fr] items-center gap-12 overflow-hidden rounded-section border border-line bg-panel p-16 max-lg:gap-8 max-lg:p-10 max-md:grid-cols-1 max-md:rounded-card max-md:px-5 max-md:py-6"
     >
       <div className="min-w-0">
         <MonoLabel>{t.hero.eyebrow}</MonoLabel>
@@ -403,7 +444,7 @@ const Hero = () => {
         <div className="mb-5 mt-8 flex flex-wrap gap-3">
           <a
             href="#projects"
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-accent-ink no-underline hover:brightness-110"
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-accent-ink no-underline cta"
           >
             {t.hero.ctaProjects}
           </a>
@@ -442,8 +483,8 @@ const Hero = () => {
 
         <ul className="mt-8 grid list-none grid-cols-3 gap-4 border-t border-line pt-6">
           {stats.map((s) => (
-            <li key={s.label}>
-              <span className="block text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink max-md:text-[22px]">
+            <li key={s.label} className={s.tone}>
+              <span className="tone-text block text-[34px] font-bold leading-tight tracking-[-0.02em] max-md:text-[24px]">
                 {s.value}
               </span>
               <span className="mt-1 block font-mono text-[11px] uppercase leading-[1.4] tracking-[0.08em] text-muted max-md:text-[10.5px] max-md:tracking-[0.04em]">
@@ -454,14 +495,15 @@ const Hero = () => {
         </ul>
       </div>
 
-      <figure className="m-0 w-full max-w-[380px] justify-self-end max-md:max-w-[260px] max-md:justify-self-start">
+      <figure className="portrait m-0 w-full max-w-[380px] justify-self-end max-md:order-first max-md:max-w-[128px] max-md:justify-self-start">
+        <PortraitCircuit />
         <img
           src={src}
           alt={t.hero.portraitAlt}
           onError={() =>
             setSrc((c) => (c === heroProfileFallback ? c : heroProfileFallback))
           }
-          className="aspect-[4/5] w-full rounded-card bg-surface object-cover"
+          className="aspect-[4/5] w-full rounded-card bg-surface object-cover max-md:aspect-square max-md:object-top"
         />
       </figure>
     </section>
@@ -474,7 +516,6 @@ const Hero = () => {
 
 const ProjectsSection = () => {
   const {t} = useI18n();
-  const cls = `p-4 text-ink no-underline max-md:p-3 ${ITEM}`;
 
   return (
     <Section
@@ -485,36 +526,40 @@ const ProjectsSection = () => {
       desc={t.projects.desc}
       pill={<PillLink href={t.projects.githubUrl}>{t.projects.pill}</PillLink>}
     >
-      <div className="grid gap-4">
-        {t.projects.cards.map((card) => {
-          const cardClass = card.image
-            ? `${cls} grid grid-cols-[40%_1fr] gap-8 max-md:grid-cols-1 max-md:gap-4`
-            : cls;
-          const contentPadding = card.image
-            ? 'pr-4 max-md:px-2 max-md:pb-2 max-md:pt-0'
-            : 'px-2';
+      <div
+        className="grid grid-cols-2 gap-5 max-md:grid-cols-1"
+        onPointerMove={trackGlow}
+      >
+        {t.projects.cards.map((card, i) => {
+          /* The dau la du an chinh: chiem ca hang, anh lon ben trai. */
+          const lead = i === 0;
+          const cls = `fx reveal tone-${card.tone} p-3 text-ink no-underline ${ITEM} ${
+            lead
+              ? 'col-span-2 grid grid-cols-[58%_1fr] gap-8 max-lg:grid-cols-2 max-md:col-span-1 max-md:flex max-md:flex-col max-md:gap-3'
+              : 'flex flex-col gap-3'
+          }`;
           const body = (
             <>
-              {card.image && (
-                <div className="overflow-hidden rounded-media bg-surface">
-                  <img
-                    src={publicUrl(card.image)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[16/10] h-full w-full object-cover object-left-top"
-                  />
-                </div>
-              )}
-              <div className={`flex flex-col gap-2.5 py-3 ${contentPadding}`}>
-                <MonoLabel>{card.category}</MonoLabel>
-                <h3 className="text-xl font-semibold leading-[1.3] tracking-[-0.01em]">
+              <Stage src={card.image} full={lead} />
+              <div
+                className={`flex flex-1 flex-col gap-2.5 px-2 pb-2 ${
+                  lead ? 'justify-center md:py-4 md:pr-6' : ''
+                }`}
+              >
+                <MonoLabel className="tone-text">{card.category}</MonoLabel>
+                <h3
+                  className={`text-balance font-semibold leading-[1.25] tracking-[-0.01em] ${
+                    lead ? 'text-[28px] max-lg:text-2xl' : 'text-xl'
+                  }`}
+                >
                   {card.title}
                 </h3>
-                <p className="text-muted">{card.desc}</p>
+                <p className={`text-muted ${lead ? 'md:text-[17px]' : ''}`}>
+                  {card.desc}
+                </p>
                 {'result' in card && card.result ? (
-                  <p className="text-[15px]">
-                    <span className="mr-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                  <p className="result">
+                    <span className="tone-text mb-0.5 block font-mono text-[11px] font-medium uppercase tracking-[0.1em]">
                       {t.projects.resultLabel}
                     </span>
                     {card.result}
@@ -522,36 +567,30 @@ const ProjectsSection = () => {
                 ) : null}
                 <Tags items={card.tags} />
                 {'link' in card && card.link ? (
-                  <p className="mt-auto pt-1 text-[15px] font-semibold text-ink">
-                    {card.link}
-                  </p>
+                  lead ? (
+                    <div className="mt-3">
+                      <GoLine text={card.link} />
+                    </div>
+                  ) : (
+                    <GoLine text={card.link} />
+                  )
                 ) : null}
               </div>
             </>
           );
 
-          if ('to' in card && card.to) {
-            return (
-              <Link key={card.title} to={card.to} className={`${cardClass} lift`}>
-                {body}
-              </Link>
-            );
-          }
-          if ('href' in card && card.href) {
-            return (
-              <a
-                key={card.title}
-                href={card.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${cardClass} lift`}
-              >
-                {body}
-              </a>
-            );
-          }
-          return (
-            <article key={card.title} className={cardClass}>
+          return 'href' in card && card.href ? (
+            <a
+              key={card.title}
+              href={card.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${cls} lift`}
+            >
+              {body}
+            </a>
+          ) : (
+            <article key={card.title} className={cls}>
               {body}
             </article>
           );
@@ -564,6 +603,9 @@ const ProjectsSection = () => {
 /* ------------------------------------------------------------------ */
 /* 02 Website & san pham khac                                           */
 /* ------------------------------------------------------------------ */
+
+const WORK_CARD = `fx reveal lift flex flex-col gap-3 p-3 text-ink no-underline ${ITEM}`;
+const WORK_BODY = 'flex flex-1 flex-col gap-2.5 px-2 pb-2';
 
 const WorksSection = () => {
   const {t} = useI18n();
@@ -587,55 +629,79 @@ const WorksSection = () => {
       title={t.projects.worksTitle}
       desc={t.projects.worksNote}
     >
-      <div className="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
-        {works.map((w) => (
-          <a
-            key={w.url}
-            href={w.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`lift flex flex-col gap-2.5 p-6 text-ink no-underline ${ITEM} ${
-              w.highlight ? 'col-span-2 max-md:col-span-1' : ''
-            }`}
-          >
-            <MonoLabel>{w.type}</MonoLabel>
-            <h3 className="text-xl font-semibold leading-[1.3] tracking-[-0.01em]">
-              {w.name}
-            </h3>
-            <p className="text-muted">{w.role}</p>
-            <Tags items={w.stack} />
-            <p className="mt-auto pt-1 text-[15px] font-semibold">
-              {t.projects.worksLive} ↗
-            </p>
-          </a>
-        ))}
+      <div
+        className="grid grid-cols-3 gap-5 max-lg:grid-cols-2 max-md:grid-cols-1"
+        onPointerMove={trackGlow}
+      >
+        {works.map((w) => {
+          const body = (
+            <>
+              {w.image && <Stage src={w.image} />}
+              <div className={WORK_BODY}>
+                <MonoLabel className="tone-text">{w.type}</MonoLabel>
+                <h3 className="text-xl font-semibold leading-[1.3] tracking-[-0.01em]">
+                  {w.name}
+                </h3>
+                <p className="text-muted">{w.role}</p>
+                <div className="max-md:hidden">
+                  <Tags items={w.stack} />
+                </div>
+                <GoLine
+                  text={w.to ? `${t.projects.worksTry} →` : `${t.projects.worksLive} ↗`}
+                />
+              </div>
+            </>
+          );
+
+          const cls = `${WORK_CARD} tone-${w.tone ?? 'orange'}`;
+
+          return w.to ? (
+            <Link key={w.name} to={w.to} className={cls}>
+              {body}
+            </Link>
+          ) : (
+            <a
+              key={w.name}
+              href={w.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cls}
+            >
+              {body}
+            </a>
+          );
+        })}
 
         <button
           type="button"
           ref={opener}
           onClick={() => setDesign(0)}
-          className={`lift flex flex-col gap-2.5 p-6 text-left text-ink ${ITEM}`}
+          className={`${WORK_CARD} tone-rose text-left`}
         >
-          <MonoLabel>{t.projects.canvaCategory}</MonoLabel>
-          <h3 className="text-xl font-semibold leading-[1.3] tracking-[-0.01em]">
-            {t.projects.canvaTitle}
-          </h3>
-          <p className="text-muted">{t.projects.canvaDesc}</p>
-          <div className="mt-1 grid grid-cols-3 gap-1.5">
-            {thumbs.map((n) => (
-              <img
-                key={n}
-                src={publicUrl(`/images/projects/canvathietke/${n}.webp`)}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="aspect-[4/3] w-full rounded-lg object-cover"
-              />
-            ))}
+          <div className="stage">
+            <div className="stage-media grid aspect-[16/10] w-full grid-cols-[2fr_1fr] grid-rows-2 gap-1.5 overflow-hidden">
+              {thumbs.map((n, i) => (
+                <img
+                  key={n}
+                  src={publicUrl(`/images/projects/canvathietke/${n}.webp`)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className={`h-full min-h-0 w-full object-cover object-top ${
+                    i === 0 ? 'row-span-2' : ''
+                  }`}
+                />
+              ))}
+            </div>
           </div>
-          <p className="mt-auto pt-1 text-[15px] font-semibold">
-            {t.projects.canvaLink}
-          </p>
+          <div className={WORK_BODY}>
+            <MonoLabel className="tone-text">{t.projects.canvaCategory}</MonoLabel>
+            <h3 className="text-xl font-semibold leading-[1.3] tracking-[-0.01em]">
+              {t.projects.canvaTitle}
+            </h3>
+            <p className="text-muted">{t.projects.canvaDesc}</p>
+            <GoLine text={`${t.projects.canvaLink} →`} />
+          </div>
         </button>
       </div>
 
@@ -810,10 +876,16 @@ const ContactSection = () => {
       title={t.contact.title}
       desc={t.contact.description}
     >
-      <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
-        {t.contact.cards.map((c) => (
-          <div key={c.title} className={`flex flex-col gap-2.5 p-7 ${ITEM}`}>
-            <MonoLabel>{c.label}</MonoLabel>
+      <div
+        className="grid grid-cols-2 gap-5 max-md:grid-cols-1"
+        onPointerMove={trackGlow}
+      >
+        {t.contact.cards.map((c, i) => (
+          <div
+            key={c.title}
+            className={`fx reveal tint ${i === 0 ? 'tone-orange' : 'tone-teal'} flex flex-col gap-2.5 p-7 ${ITEM}`}
+          >
+            <MonoLabel className="tone-text">{c.label}</MonoLabel>
             <h3 className="text-[22px] font-semibold leading-[1.3] tracking-[-0.01em]">
               {c.title}
             </h3>
@@ -825,7 +897,7 @@ const ContactSection = () => {
       <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
         <a
           href={`mailto:${t.contact.email}`}
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-accent-ink no-underline hover:brightness-110"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-accent-ink no-underline cta"
         >
           {t.contact.emailBtn}
         </a>
@@ -900,6 +972,7 @@ const HomePage = () => {
 
   return (
     <main id="main" className={`${WRAP} pt-8`}>
+      <Backdrop />
       <Hero />
       <ProjectsSection />
       <WorksSection />
