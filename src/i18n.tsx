@@ -244,7 +244,7 @@ const en = {
     ],
     awards: [
       {label: '2025', text: 'Department Award for Excellence in Operations'},
-      {label: '2022, 2023', text: 'Outstanding employee, PTCĐ Assurance Board'},
+      {label: '2023', text: 'Outstanding employee, PTCĐ Assurance Board'},
       {label: '2022', text: 'Outstanding instructor, AMA English Center Hue'},
       {
         label: '2014 – 2021',
@@ -338,7 +338,7 @@ const en = {
     ],
     emailBtn: 'Send an email',
     email: 'baophongcmu@gmail.com',
-    phone: '077 575 3003',
+    phones: ['077 575 3003', '035 671 2494'],
     github: 'GitHub ↗',
   },
   footer: {
@@ -559,7 +559,7 @@ const vi: typeof en = {
     ],
     awards: [
       {label: '2025', text: 'Giải Bộ phận hoàn thành xuất sắc công tác vận hành'},
-      {label: '2022, 2023', text: 'Nhân viên xuất sắc, Ban Đảm bảo PTCĐ'},
+      {label: '2023', text: 'Nhân viên xuất sắc, Ban Đảm bảo PTCĐ'},
       {label: '2022', text: 'Giảng viên xuất sắc, Trung tâm Anh ngữ AMA Huế'},
       {
         label: '2014 – 2021',
@@ -653,7 +653,7 @@ const vi: typeof en = {
     ],
     emailBtn: 'Gửi email',
     email: 'baophongcmu@gmail.com',
-    phone: '077 575 3003',
+    phones: ['077 575 3003', '035 671 2494'],
     github: 'GitHub ↗',
   },
   footer: {

@@ -901,12 +901,15 @@ const ContactSection = () => {
         >
           {t.contact.emailBtn}
         </a>
-        <a
-          href={`tel:${t.contact.phone.replace(/\s/g, '')}`}
-          className={TEXT_LINK}
-        >
-          {t.contact.phone}
-        </a>
+        {t.contact.phones.map((phone) => (
+          <a
+            key={phone}
+            href={`tel:${phone.replace(/\s/g, '')}`}
+            className={TEXT_LINK}
+          >
+            {phone}
+          </a>
+        ))}
         <a
           href={t.projects.githubUrl}
           target="_blank"
