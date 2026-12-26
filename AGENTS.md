@@ -58,11 +58,20 @@ lần đầu** để không nháy sáng — đừng chuyển logic đó vào Rea
 Độ tương phản đã đo: ink/panel 17.8:1 (sáng) và 15.9:1 (tối); muted/panel 5.9:1
 và 7.3:1; accent-ink/accent 5.2:1 và 8.2:1. **Đo lại nếu đổi bất kỳ giá trị nào.**
 
+Màu riêng của từng thẻ nằm ở các class `tone-*` (cuối `src/index.css`), không
+phải token Tailwind. `--tone` là màu **chữ**, phải đạt ≥ 4.5:1 trên
+`--color-raised` ở cả hai theme. `--tone-solid` chỉ làm khung sau ảnh, không đặt
+sau chữ. Thêm tông mới thì khai báo đủ cả bản sáng lẫn bản tối.
+
 ### 4. Hoa văn nền chỉ nằm trên nền trang, không bao giờ sau chữ
 
-`body::before` (lưới chấm), `components/Backdrop.tsx` (bảng mạch ở hai lề) và `body::after` (quầng màu nhấn) nằm ở
-`z-index: -1`. Mọi thẻ đều đục màu `--color-panel`, nhờ đó các số đo tương phản
-ở trên không bị ảnh hưởng. Đặt hoa văn sau chữ thì phải đo lại toàn bộ.
+`body::before` (lưới chấm), `body::after` (quầng màu nhấn) và
+`components/Backdrop.tsx` (bảng mạch ở hai lề) nằm ở `z-index: -1`. Mọi thẻ đều
+đục màu `--color-panel`, nhờ đó các số đo tương phản ở trên không bị ảnh hưởng.
+Đặt hoa văn sau chữ thì phải đo lại toàn bộ.
+
+Trong thẻ hero, `PortraitCircuit` chỉ vẽ phía trên, phải và dưới ảnh chân dung;
+**không vẽ sang trái** vì bên đó là chữ.
 
 ### 5. `App.tsx` không được import `data/registry.ts`
 
@@ -76,21 +85,38 @@ nó vào chunk trang chủ và phá mục tiêu tách chunk. Cờ bật/tắt n�
 Dữ liệu riêng của showcase nằm ở `src/features/showcase/i18n/strings.ts` và
 nhúng song ngữ trong từng bản ghi của registry.
 
+Ngoại lệ duy nhất: các dòng mã trang trí trong `components/Backdrop.tsx`. Chúng là
+hoa văn (`aria-hidden`), không phải nội dung cần dịch.
+
 ### 7. Ảnh: dùng đúng bản, đừng nén lại từ bản đã nén
 
 - Album: ảnh gốc ở `public/images/album/` (~240 kB/ảnh) dùng cho lightbox;
   bản thu nhỏ ở `public/images/album/thumbs/` (~16 kB/ảnh) dùng cho dải chạy
   ở trang chủ.
-- Chân dung hero: `src/assets/hero/profile.webp`, mã hoá từ bản gốc không mất
-  dữ liệu `public/images/hero/abc.png`. Nén lại từ bản JPEG đã hỏng sẽ không
-  lấy lại được chi tiết đã mất.
+- Chân dung hero: `src/assets/hero/profile.webp` (1000²). Bản này xử lý từ
+  chính file WebP trước đó, vì ảnh gốc `public/images/hero/abc.png` chỉ có trên
+  máy của Phong, **không nằm trong repo**. Muốn làm lại thì xin ảnh gốc, đừng xử
+  lý chồng lên bản hiện tại hay từ bản JPEG đã hỏng.
+- Ảnh website ở `public/images/projects/works/` là ảnh chụp trang thật, tỉ lệ
+  16:10. Trang nào đổi giao diện thì chụp lại.
 
 ### 8. Không sửa phần lõi của lab
 
 `src/features/showcase/demos/**`, `data/registry.ts` và các file test là vùng
 cấm trừ khi được yêu cầu rõ. Trang showcase chỉ thừa hưởng token màu.
 
-### 9. Mã hoá tệp và xuống dòng
+### 9. Hiệu ứng: ba điều không được phá
+
+- Hiện dần khi cuộn (`.reveal`) dùng thuộc tính `translate`, còn nhấc thẻ
+  (`.lift`) dùng `transform`. Gộp về một thuộc tính là hai hiệu ứng đè nhau.
+- `.reveal` phải nằm trong `@supports (animation-timeline: view())`. Bỏ điều
+  kiện này thì trình duyệt chưa hỗ trợ có thể giữ thẻ ở trạng thái ẩn.
+- Mọi chuyển động mới phải tắt được dưới `prefers-reduced-motion: reduce`.
+
+Chỉ thẻ **bấm được** mới có `.lift`. Thẻ không có link (ví dụ Giám sát tiến độ
+CMS) chỉ có viền sáng, để người xem không tưởng nhầm là bấm được.
+
+### 10. Mã hoá tệp và xuống dòng
 
 Toàn bộ file là UTF-8. Repo đặt `core.autocrlf=true` nhưng **không có**
 `.gitattributes`, nên `git status` hay báo file "đã sửa" trong khi nội dung
@@ -110,14 +136,14 @@ src/
   main.tsx              BrowserRouter basename = import.meta.env.BASE_URL
   App.tsx               toàn bộ trang chủ + router + publicUrl()
   i18n.tsx              mọi chuỗi hiển thị, hai ngôn ngữ
-  index.css             token, theme, hoa văn nền, marquee, skip-link
+  index.css             token, theme, tông màu thẻ, hiệu ứng, hoa văn, marquee
   fonts.css             @font-face tự host (sinh tự động)
   components/Lightbox.tsx   <dialog> dùng chung cho album và Canva
   components/Backdrop.tsx   hoa văn bảng mạch ở lề và quanh ảnh chân dung
   pages/AlbumPage.tsx   route /album, nạp lazy
   features/showcase/    khu vực lab, tách chunk riêng
 scripts/                fetch-fonts, make-og-image, optimize-album, optimize-canva
-docs/                   tài liệu (xem docs/ARCHITECTURE.md)
+docs/                   tài liệu (xem docs/ARCHITECTURE.md, docs/CHANGELOG.md)
 ```
 
 ### Route
@@ -126,7 +152,7 @@ docs/                   tài liệu (xem docs/ARCHITECTURE.md)
 |---|---|
 | `/` | Trang chủ: Hero, 01 Dự án, 02 Website, 03 Kinh nghiệm, 04 Album, 05 Liên hệ |
 | `/album` | Lưới 30 ảnh + lightbox (lazy) |
-| `/showcase`, `/showcase/:slug` | Lab giáo dục (lazy) |
+| `/showcase`, `/showcase/:slug` | Lab giáo dục và trang giới thiệu báo cáo (lazy) |
 | khác | chuyển hướng về `/` |
 
 GitHub Pages không có SPA fallback, nên `vite.config.ts` có plugin copy
@@ -156,7 +182,10 @@ workflow deploy GitHub Pages.
    tải trực tiếp `/phongbportfolio/album` trên bản Pages.
 3. **Dọn dẹp:** `motion` không còn nơi nào import, gỡ được khỏi `package.json`;
    vài khoá i18n thừa (`album.kicker`, `canvaAlbum.kicker`,
-   `canvaAlbum.itemsLabel`); `src/assets/hero/profile.jpg` cũ không còn dùng.
-4. **`public/images/hero/abc.png`** (2,8 MB, ảnh gốc) đang nằm trong `public/`
-   nên bị copy vào `dist/` mỗi lần build cục bộ. Nên chuyển sang
-   `_hero-originals/` cho đúng nếp đã có với album và Canva.
+   `canvaAlbum.itemsLabel`, `projects.worksWip`, `projects.worksWipBadge`);
+   `src/assets/hero/profile.jpg` cũ không còn dùng.
+4. **`public/images/hero/abc.png`** (2,8 MB, ảnh gốc, chỉ có trên máy của Phong)
+   nằm trong `public/` nên bị copy vào `dist/` mỗi lần build cục bộ. Nên chuyển
+   sang `_hero-originals/` cho đúng nếp đã có với album và Canva.
+5. **File CV trong `public/`** cần cập nhật cho khớp mục Liên hệ và Thành tích
+   trên trang. Chờ bản PDF mới.
