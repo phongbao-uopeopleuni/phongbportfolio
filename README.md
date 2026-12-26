@@ -34,7 +34,7 @@ npm run dev          # http://localhost:3000
 |---|---|
 | `/` | Hero, Dự án, Website, Kinh nghiệm, Album, Liên hệ |
 | `/album` | 30 ảnh công tác kèm lightbox |
-| `/showcase` | Hai lab giáo dục tương tác |
+| `/showcase` | Hai lab giáo dục tương tác và trang giới thiệu báo cáo phổ điểm |
 
 Trang có giao diện sáng và tối, lưu lựa chọn vào trình duyệt, và chuyển được
 giữa tiếng Việt và tiếng Anh.
@@ -43,8 +43,9 @@ giữa tiếng Việt và tiếng Anh.
 
 - [`AGENTS.md`](AGENTS.md) — ràng buộc bắt buộc khi sửa mã nguồn. **Đọc trước
   khi thay đổi bất cứ gì.**
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — hệ thiết kế, bố cục, tách
-  chunk, ảnh, font, deploy
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — hệ thiết kế, thẻ màu, hiệu
+  ứng, bố cục, tách chunk, ảnh, font, deploy
+- [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — nhật ký thay đổi và lý do
 - [`docs/redesign/`](docs/redesign/) — brief thiết kế và bản mẫu tĩnh
 - [`docs/assessment-data-integrity-lab/`](docs/assessment-data-integrity-lab/) —
   tài liệu lab khảo thí
